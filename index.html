@@ -1,0 +1,460 @@
+\import React, { useState, useEffect, useRef } from 'react';
+import { Heart, Sparkles, Mail, Download, ArrowRight, Star, Circle } from 'lucide-react';
+
+const MatchMinded = () => {
+  const [stage, setStage] = useState('welcome');
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [showParticles, setShowParticles] = useState(false);
+  const [email, setEmail] = useState('');
+  const cupidRef = useRef(null);
+
+  const questions = [
+    // Section 1: Self-Love & Authenticity (Q1-5)
+    { id: 1, section: 1, sectionName: "Self-Love & Authenticity", question: "Do you truly love and accept yourself as you are?", principle: "Learn to Love Yourself First", options: ["Still working on it", "Getting there", "Mostly yes", "Absolutely"] },
+    { id: 2, section: 1, sectionName: "Self-Love & Authenticity", question: "Can you identify your past dating patterns and triggers?", principle: "Get Real About Your Dating Patterns", options: ["Not really", "Somewhat aware", "I see patterns", "Very aware"] },
+    { id: 3, section: 1, sectionName: "Self-Love & Authenticity", question: "Do you show up authentically on dates, quirks and all?", principle: "Be Unapologetically You", options: ["I hold back a lot", "Sometimes", "Usually", "Always myself"] },
+    { id: 4, section: 1, sectionName: "Self-Love & Authenticity", question: "Have you learned valuable lessons from past relationships?", principle: "Learn From Your Past", options: ["Not yet", "A few lessons", "Many lessons", "Transformed by them"] },
+    { id: 5, section: 1, sectionName: "Self-Love & Authenticity", question: "Can you be vulnerable and emotionally honest?", principle: "Emotional Safety", options: ["Very difficult", "Working on it", "With the right person", "Yes, openly"] },
+    
+    // Section 2: Values & Compatibility (Q6-10)
+    { id: 6, section: 2, sectionName: "Values & Compatibility", question: "Do you know your core values and non-negotiables?", principle: "Align With Core Values", options: ["Still figuring out", "Have some ideas", "Pretty clear", "Crystal clear"] },
+    { id: 7, section: 2, sectionName: "Values & Compatibility", question: "How important is shared humor in your relationship?", principle: "Look for Laughter", options: ["Not essential", "Nice to have", "Very important", "Absolutely crucial"] },
+    { id: 8, section: 2, sectionName: "Values & Compatibility", question: "Do you prioritize compatibility over just chemistry?", principle: "Compatibility Over Chemistry", options: ["Chemistry first", "Both matter", "Compatibility leads", "Must have both"] },
+    { id: 9, section: 2, sectionName: "Values & Compatibility", question: "Are you clear about your life goals and future vision?", principle: "Shared Life Goals", options: ["Still exploring", "General direction", "Mostly clear", "Very specific"] },
+    { id: 10, section: 2, sectionName: "Values & Compatibility", question: "How well do you handle differences in values?", principle: "Mutual Respect", options: ["Struggle with it", "Depends", "Navigate well", "Embrace differences"] },
+    
+    // Section 3: Communication & Emotional Intelligence (Q11-15)
+    { id: 11, section: 3, sectionName: "Communication & Emotional Intelligence", question: "Can you communicate openly about difficult topics?", principle: "Open Communication", options: ["I avoid them", "With difficulty", "Pretty well", "Very comfortably"] },
+    { id: 12, section: 3, sectionName: "Communication & Emotional Intelligence", question: "How do you handle conflict in relationships?", principle: "Handle Conflict", options: ["Shut down", "React emotionally", "Work through it", "Resolve constructively"] },
+    { id: 13, section: 3, sectionName: "Communication & Emotional Intelligence", question: "Are you emotionally available and self-aware?", principle: "Emotional Intelligence", options: ["Not very", "Somewhat", "Mostly yes", "Highly attuned"] },
+    { id: 14, section: 3, sectionName: "Communication & Emotional Intelligence", question: "Do you notice and respect others' boundaries?", principle: "Respect Boundaries", options: ["Learning to", "Usually", "Always", "It's sacred to me"] },
+    { id: 15, section: 3, sectionName: "Communication & Emotional Intelligence", question: "How well do you regulate your emotions under stress?", principle: "Emotional Regulation", options: ["Struggle with it", "Hit or miss", "Generally well", "Very balanced"] },
+    
+    // Section 4: Red Flags & Patterns (Q16-20)
+    { id: 16, section: 4, sectionName: "Red Flags & Awareness", question: "Do you trust your gut feelings about people?", principle: "Trust Your Gut", options: ["I ignore it", "Sometimes", "Usually", "Always listen"] },
+    { id: 17, section: 4, sectionName: "Red Flags & Awareness", question: "Are you willing to walk away from red flags?", principle: "Don't Ignore Red Flags", options: ["I rationalize", "With difficulty", "Yes, I do", "Immediately"] },
+    { id: 18, section: 4, sectionName: "Red Flags & Awareness", question: "Do you date people for who they are, not their potential?", principle: "Don't Date Potential", options: ["I see potential", "Working on this", "Usually", "Always present moment"] },
+    { id: 19, section: 4, sectionName: "Red Flags & Awareness", question: "Do you observe how they treat others?", principle: "Watch How They Treat Others", options: ["Not really", "Sometimes notice", "Pay attention", "Key indicator for me"] },
+    { id: 20, section: 4, sectionName: "Red Flags & Awareness", question: "Are you patient or do you rush into relationships?", principle: "Don't Rush", options: ["I rush often", "Depends", "Taking my time", "Very intentional"] },
+    
+    // Section 5: Partnership & Growth (Q21-25)
+    { id: 21, section: 5, sectionName: "Partnership & Growth", question: "Do you want a partner who supports your personal growth?", principle: "Supports Your Growth", options: ["Not priority", "Would be nice", "Very important", "Non-negotiable"] },
+    { id: 22, section: 5, sectionName: "Partnership & Growth", question: "How important is consistency and follow-through?", principle: "Consistent Actions", options: ["Not crucial", "Somewhat", "Very important", "Essential foundation"] },
+    { id: 23, section: 5, sectionName: "Partnership & Growth", question: "Are you willing to do the work a relationship requires?", principle: "Willing to Work", options: ["Intimidating", "I'll try", "Yes, committed", "Fully invested"] },
+    { id: 24, section: 5, sectionName: "Partnership & Growth", question: "Do you believe in mutual effort in relationships?", principle: "Mutual Effort", options: ["One gives more", "Ideally", "Yes, balance", "Absolutely equal"] },
+    { id: 25, section: 5, sectionName: "Partnership & Growth", question: "Are you ready to be chosen and to choose someone back?", principle: "Choose & Be Chosen", options: ["Not sure yet", "Getting ready", "Yes, I am", "Completely ready"] }
+  ];
+
+  const sectionColors = {
+    1: "from-rose-100 via-pink-100 to-rose-100",
+    2: "from-amber-100 via-orange-100 to-peach-100",
+    3: "from-purple-100 via-pink-100 to-lavender-100",
+    4: "from-blue-100 via-indigo-100 to-purple-100",
+    5: "from-rose-100 via-red-100 to-pink-100"
+  };
+
+  useEffect(() => {
+    if (cupidRef.current) {
+      let pos = 0;
+      const float = setInterval(() => {
+        pos += 0.5;
+        if (cupidRef.current) {
+          cupidRef.current.style.transform = `translateY(${Math.sin(pos / 10) * 10}px) translateX(${Math.cos(pos / 15) * 15}px)`;
+        }
+      }, 50);
+      return () => clearInterval(float);
+    }
+  }, [stage]);
+
+  const playSound = () => {
+    // Sound placeholder - would use Howler.js
+    console.log('🎵 Sound played');
+  };
+
+  const handleAnswer = (optionIndex) => {
+    playSound();
+    setShowParticles(true);
+    setTimeout(() => setShowParticles(false), 800);
+    
+    setAnswers({
+      ...answers,
+      [questions[currentQuestion].id]: {
+        question: questions[currentQuestion].question,
+        answer: questions[currentQuestion].options[optionIndex],
+        score: optionIndex,
+        principle: questions[currentQuestion].principle
+      }
+    });
+
+    setTimeout(() => {
+      if (currentQuestion < questions.length - 1) {
+        setCurrentQuestion(currentQuestion + 1);
+      } else {
+        setStage('results');
+      }
+    }, 600);
+  };
+
+  const calculateProfile = () => {
+    const scores = Object.values(answers).map(a => a.score);
+    const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const readinessLevel = avgScore < 1 ? "Journey Beginning" : 
+                          avgScore < 2 ? "Self-Discovery" : 
+                          avgScore < 3 ? "Heart-Ready" : "Love-Aligned";
+    
+    return {
+      readinessLevel,
+      score: Math.round((avgScore / 3) * 100),
+      strengths: Object.values(answers).filter(a => a.score >= 2).slice(0, 5),
+      growth: Object.values(answers).filter(a => a.score < 2).slice(0, 3)
+    };
+  };
+
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+  const currentSection = questions[currentQuestion]?.section || 1;
+
+  if (stage === 'welcome') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-rose-50 via-pink-50 to-orange-50 flex items-center justify-center p-4 overflow-hidden relative">
+        {/* Floating Hearts Background */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[...Array(15)].map((_, i) => (
+            <Heart
+              key={i}
+              className="absolute text-rose-200 opacity-20"
+              size={Math.random() * 40 + 20}
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animation: `float ${Math.random() * 10 + 10}s ease-in-out infinite`,
+                animationDelay: `${Math.random() * 5}s`
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Floating Cupid */}
+        <div ref={cupidRef} className="absolute top-20 right-20 text-6xl opacity-30 pointer-events-none">
+          💘
+        </div>
+
+        <div className="text-center z-10 max-w-2xl space-y-8 animate-fadeIn">
+          <div className="relative inline-block">
+            <div className="absolute inset-0 bg-gradient-to-r from-rose-400 to-pink-400 blur-3xl opacity-30 animate-pulse"></div>
+            <h1 className="text-7xl font-bold bg-gradient-to-r from-rose-500 via-pink-500 to-orange-500 bg-clip-text text-transparent relative">
+              MatchMinded
+            </h1>
+          </div>
+          
+          <p className="text-2xl text-gray-700 font-light">
+            Discover Your Match Profile ❤️
+          </p>
+          
+          <p className="text-lg text-gray-600 max-w-xl mx-auto leading-relaxed">
+            A journey of 25 reflective questions designed to help you understand yourself, 
+            your patterns, and what you truly need in a life partner.
+          </p>
+
+          <div className="flex items-center justify-center gap-3 text-rose-400">
+            <Sparkles className="animate-pulse" />
+            <span className="text-sm uppercase tracking-wider">Emotionally Intelligent Design</span>
+            <Sparkles className="animate-pulse" />
+          </div>
+
+          <button
+            onClick={() => {
+              playSound();
+              setStage('quiz');
+            }}
+            className="mt-8 px-12 py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white rounded-full font-semibold text-lg shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center gap-3 mx-auto group"
+          >
+            Begin Your Journey
+            <Heart className="group-hover:scale-125 transition-transform" size={20} />
+          </button>
+
+          <p className="text-sm text-gray-500 mt-6">
+            ✨ 5 sections • ~8 minutes • Designed with love
+          </p>
+        </div>
+
+        <style jsx>{`
+          @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+          }
+          @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  if (stage === 'quiz') {
+    const q = questions[currentQuestion];
+    
+    return (
+      <div className={`min-h-screen bg-gradient-to-br ${sectionColors[currentSection]} flex items-center justify-center p-4 overflow-hidden relative transition-all duration-1000`}>
+        {/* Progress Halo */}
+        <div className="absolute top-0 left-0 right-0 h-2 bg-white/30">
+          <div 
+            className="h-full bg-gradient-to-r from-rose-400 via-pink-400 to-orange-400 transition-all duration-500 relative"
+            style={{ width: `${progress}%` }}
+          >
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg animate-pulse"></div>
+          </div>
+        </div>
+
+        {/* Floating Cupid */}
+        <div ref={cupidRef} className="absolute top-10 right-10 text-5xl opacity-20 pointer-events-none">
+          💘
+        </div>
+
+        {/* Particles Effect */}
+        {showParticles && (
+          <div className="absolute inset-0 pointer-events-none">
+            {[...Array(20)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute text-2xl"
+                style={{
+                  left: '50%',
+                  top: '50%',
+                  animation: `particle ${Math.random() * 1 + 0.5}s ease-out forwards`,
+                  animationDelay: `${Math.random() * 0.2}s`
+                }}
+              >
+                {['✨', '💖', '🌟', '💫'][Math.floor(Math.random() * 4)]}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="max-w-3xl w-full space-y-8 animate-slideIn">
+          {/* Section Badge */}
+          <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
+            <Circle size={8} className="fill-current" />
+            <span className="uppercase tracking-wider">Section {currentSection}: {q.sectionName}</span>
+            <Circle size={8} className="fill-current" />
+          </div>
+
+          {/* Question Card */}
+          <div className="bg-white/80 backdrop-blur-lg rounded-3xl shadow-2xl p-12 border border-white/50">
+            <div className="flex items-start gap-4 mb-8">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                {currentQuestion + 1}
+              </div>
+              <div className="flex-1">
+                <h2 className="text-3xl font-semibold text-gray-800 leading-relaxed">
+                  {q.question}
+                </h2>
+                <p className="text-sm text-gray-500 mt-2">Based on: {q.principle}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {q.options.map((option, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleAnswer(index)}
+                  className="w-full p-5 bg-gradient-to-r from-white to-rose-50 rounded-2xl border-2 border-transparent hover:border-rose-300 hover:shadow-lg transition-all duration-300 text-left group flex items-center gap-4"
+                >
+                  <div className="w-8 h-8 rounded-full border-2 border-rose-300 group-hover:bg-rose-400 group-hover:border-rose-400 transition-all flex items-center justify-center">
+                    <Star size={16} className="text-rose-400 group-hover:text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                  <span className="text-lg text-gray-700 group-hover:text-gray-900 transition-colors">
+                    {option}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Progress Text */}
+          <div className="text-center text-sm text-gray-600">
+            Question {currentQuestion + 1} of {questions.length}
+          </div>
+        </div>
+
+        <style jsx>{`
+          @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+          }
+          @keyframes particle {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { 
+              transform: translate(
+                calc(-50% + ${Math.random() * 200 - 100}px), 
+                calc(-50% - ${Math.random() * 100 + 50}px)
+              ) scale(1); 
+              opacity: 0; 
+            }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  if (stage === 'results') {
+    const profile = calculateProfile();
+    
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-rose-100 via-pink-100 to-orange-100 flex items-center justify-center p-4 overflow-hidden relative">
+        {/* Floating Hearts */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[...Array(30)].map((_, i) => (
+            <Heart
+              key={i}
+              className="absolute text-rose-300 opacity-20"
+              size={Math.random() * 50 + 20}
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animation: `float ${Math.random() * 15 + 10}s ease-in-out infinite`,
+                animationDelay: `${Math.random() * 5}s`
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Glowing Heart Center */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+          <div className="relative">
+            <div className="absolute inset-0 bg-gradient-to-r from-rose-400 to-pink-400 blur-3xl opacity-20 animate-pulse w-96 h-96"></div>
+            <Heart className="text-rose-200 opacity-10 animate-pulse" size={300} />
+          </div>
+        </div>
+
+        <div className="max-w-4xl w-full space-y-8 z-10 animate-fadeIn">
+          <div className="text-center space-y-4">
+            <div className="inline-flex items-center gap-2 px-6 py-2 bg-white/50 backdrop-blur rounded-full">
+              <Sparkles className="text-rose-400" size={20} />
+              <span className="text-sm uppercase tracking-wider text-gray-700">Your Match Profile</span>
+              <Sparkles className="text-rose-400" size={20} />
+            </div>
+            
+            <h1 className="text-6xl font-bold bg-gradient-to-r from-rose-500 via-pink-500 to-orange-500 bg-clip-text text-transparent">
+              {profile.readinessLevel}
+            </h1>
+            
+            <div className="flex items-center justify-center gap-4">
+              <div className="text-5xl font-bold text-gray-800">{profile.score}%</div>
+              <div className="text-left">
+                <div className="text-sm text-gray-600">Relationship</div>
+                <div className="text-sm text-gray-600">Readiness Score</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Profile Card */}
+          <div className="bg-white/90 backdrop-blur-lg rounded-3xl shadow-2xl p-10 border border-white/50 space-y-8">
+            {/* Strengths */}
+            <div>
+              <h3 className="text-2xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <Star className="text-rose-400" />
+                Your Strengths
+              </h3>
+              <div className="space-y-3">
+                {profile.strengths.map((item, i) => (
+                  <div key={i} className="flex items-start gap-3 p-4 bg-gradient-to-r from-rose-50 to-pink-50 rounded-xl">
+                    <div className="w-6 h-6 rounded-full bg-rose-400 flex items-center justify-center text-white text-sm flex-shrink-0">
+                      ✓
+                    </div>
+                    <div>
+                      <div className="font-medium text-gray-800">{item.principle}</div>
+                      <div className="text-sm text-gray-600">You answered: "{item.answer}"</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Growth Areas */}
+            {profile.growth.length > 0 && (
+              <div>
+                <h3 className="text-2xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                  <Sparkles className="text-orange-400" />
+                  Areas for Growth
+                </h3>
+                <div className="space-y-3">
+                  {profile.growth.map((item, i) => (
+                    <div key={i} className="flex items-start gap-3 p-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl">
+                      <div className="w-6 h-6 rounded-full bg-orange-400 flex items-center justify-center text-white text-sm flex-shrink-0">
+                        →
+                      </div>
+                      <div>
+                        <div className="font-medium text-gray-800">{item.principle}</div>
+                        <div className="text-sm text-gray-600">Consider exploring this further</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Personalized Message */}
+            <div className="p-6 bg-gradient-to-r from-rose-100 to-pink-100 rounded-2xl border-l-4 border-rose-400">
+              <p className="text-gray-700 leading-relaxed italic">
+                "Love doesn't arrive when you're desperate for it. It arrives when you're ready to meet it halfway. 
+                Your journey of self-awareness is already the greatest act of love you can give yourself—and your future partner."
+              </p>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button className="px-8 py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white rounded-full font-semibold shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2">
+              <Download size={20} />
+              Download Profile Card
+            </button>
+            
+            <div className="relative">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-6 py-4 pr-14 rounded-full border-2 border-rose-200 focus:border-rose-400 outline-none transition-colors"
+              />
+              <button className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-gradient-to-r from-rose-400 to-pink-500 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform">
+                <Mail size={20} />
+              </button>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <button
+              onClick={() => {
+                setStage('welcome');
+                setCurrentQuestion(0);
+                setAnswers({});
+              }}
+              className="text-gray-600 hover:text-gray-800 transition-colors flex items-center gap-2 mx-auto"
+            >
+              Start Over
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+
+        <style jsx>{`
+          @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+          }
+          @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  return null;
+};
+
+export default MatchMinded;
